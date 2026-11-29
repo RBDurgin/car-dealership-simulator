@@ -146,6 +146,7 @@ Tips covered (shown as seen once the walkthrough is): `haggle`, `restock`, `sell
 - Achievement `quick-study` (finish onboarding), group `basics`.
 - Mobile check: touch wording, the notch, the highlight on a phone-width screen.
 - What's new entry. Tests: `catchUpList`, the offer shows once.
+- Built (2026-11-05): the catch-up is a card like a walkthrough's: `tutorialCard` holds `CATCH_UP` (a `CardId`), so it pauses, muffles and pops like one. The watcher calls `offerCatchUp` as a save with `catchUp` resumes with walkthroughs on (ahead of the morning's own cards); with nothing unlocked and unseen it just clears `catchUp`. `answerCatchUp(open)` marks `catchUpList` seen (and the tips they cover), puts them first in `tutorialsLater` and, with **Show me the list**, opens the guide on Tutorials (`toggleHelp(open, tab)`, the store's `helpTab`); **Not now** and Esc keep them there. With walkthroughs off, `catchUp` waits for a resume with them on. `quick-study` (group `basics`) is earned when `advanceCoach` runs past `firstSale`'s last step, which sets the mid-day `coachDone` (a skip or the day ending doesn't). Mobile: `.coach` clears the side insets. No save change.
 
 ## Performance
 

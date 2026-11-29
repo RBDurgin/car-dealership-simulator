@@ -44,6 +44,16 @@ export type TutorialId =
   | 'staffGrowth'
   | 'monthEnd'
 
+/**
+ * The card a save from before walkthroughs gets once (23e): the features it
+ * has unlocked, offered through the guide's Tutorials tab, in place of a
+ * walkthrough's own card.
+ */
+export const CATCH_UP = 'catchUp'
+
+/** What a card can show: a walkthrough's, or the catch-up offer. */
+export type CardId = TutorialId | typeof CATCH_UP
+
 /** Text that names a key, worded for a keyboard and for touch (see `COARSE`). */
 export type Wording = string | { keys: string; touch: string }
 
@@ -982,4 +992,9 @@ export function catchUpList(s: CoachState, seen: readonly TutorialId[]): Tutoria
   return TUTORIAL_IDS.filter(
     (id) => !ONBOARDING.includes(id) && !seen.includes(id) && TUTORIALS[id].unlocked(s),
   )
+}
+
+/** "You've unlocked 3 features with walkthroughs." */
+export function catchUpLine(count: number): string {
+  return `You've unlocked ${count} ${count === 1 ? 'feature' : 'features'} with walkthroughs since they were added.`
 }

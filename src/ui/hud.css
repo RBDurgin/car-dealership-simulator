@@ -2246,6 +2246,8 @@ kbd {
 .tutorial-card {
   display: grid;
   gap: 8px;
+  /* Clear of a notch or home indicator above and below. */
+  max-height: calc(100dvh - var(--edge-t) - var(--edge-b));
 }
 .tutorial-card h2 {
   margin-bottom: 4px;
@@ -2257,12 +2259,47 @@ kbd {
   gap: 6px;
   line-height: 1.4;
 }
+/* A walkthrough's card fits a landscape phone: tighter, and its buttons lose
+   their second lines (the guide says the same). After the rules above, so it
+   wins. Keep in step with COMPACT in input/useMediaQuery.ts. */
+@media (max-height: 500px), (max-width: 760px) {
+  /* The main button full width, the others side by side under it. */
+  .tutorial-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 6px;
+    padding: 14px 18px;
+  }
+  .tutorial-card > :not(.btn) {
+    flex: 1 0 100%;
+  }
+  .tutorial-card > .btn {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .tutorial-card > .btn-primary {
+    flex-basis: 100%;
+  }
+  .tutorial-card h2 {
+    margin-bottom: 0;
+    font-size: 18px;
+  }
+  .tutorial-bullets {
+    gap: 3px;
+    margin-bottom: 2px;
+  }
+  .tutorial-card .title-save {
+    display: none;
+  }
+}
 /* Bottom centre, above where the action status shows. */
 .coach {
   left: 50%;
   bottom: calc(var(--edge-b) + 96px);
   transform: translateX(-50%);
-  width: min(360px, calc(100vw - 2 * var(--edge)));
+  /* Clear of a notch on either side (the insets are 0 without one). */
+  width: min(360px, calc(100vw - var(--edge-l) - var(--edge-r)));
   box-sizing: border-box;
   padding: 10px 36px 10px 14px;
   pointer-events: auto;

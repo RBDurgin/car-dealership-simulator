@@ -670,6 +670,16 @@ export const UPDATES: readonly Update[] = [
       'A walkthrough that comes up as the day ends waits for the next morning.',
     ],
   },
+  {
+    id: 61,
+    phase: '23',
+    title: 'Walkthroughs for games already under way',
+    items: [
+      'A game saved before walkthroughs lists the ones it has unlocked, kept in How to play’s Tutorials tab for later.',
+      'A new achievement, Quick Study, for following the first-sale walkthrough to the end.',
+      'Walkthrough cards and highlights fit better on a phone.',
+    ],
+  },
 ]
 
 /** The id of the latest update: what a save written by this build has seen. */

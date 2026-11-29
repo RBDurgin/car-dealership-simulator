@@ -96,6 +96,7 @@ const base: AchievementState = {
   career: emptyCareer(),
   lifetime: emptyLifetime(),
   clients: [],
+  coachDone: null,
 }
 
 const withStats = (s: AchievementState, patch: Partial<DayStats>): AchievementState => ({
@@ -166,6 +167,11 @@ describe('achievementsFor', () => {
     )
     expect(achievementsFor(base, next, earned)).not.toContain('first-sale')
     expect(achievementsFor(base, next, earned)).not.toContain('full-sticker')
+  })
+
+  it('earns Quick Study for following the first-sale walkthrough to the end', () => {
+    expect(earns(base, { ...base, coachDone: 'firstSale' }, 'quick-study')).toBe(true)
+    expect(earns(base, { ...base, coachDone: 'auction' }, 'quick-study')).toBe(false)
   })
 
   it('counts lifetime sales from the career and today', () => {

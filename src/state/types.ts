@@ -44,7 +44,7 @@ import type { EotmWin } from '../sim/growth'
 import type { CourseKind, Employee, StaffEvent } from '../sim/staff'
 import type { DayRecord, Lifetime, Records } from '../sim/stats'
 import type { TipId } from '../sim/tips'
-import type { TutorialId } from '../sim/tutorials'
+import type { CardId, TutorialId } from '../sim/tutorials'
 import type { WallMode } from '../sim/walls'
 import type { Weather } from '../sim/weather'
 
@@ -67,6 +67,9 @@ export interface Notice {
 }
 
 export type Screen = 'title' | 'playing'
+
+/** The how-to-play guide's tabs. */
+export type GuideTab = 'basics' | 'selling' | 'business' | 'people' | 'controls' | 'tutorials'
 
 /** The receptionist on the phone to someone in the client book. */
 export interface ReceptionCall {
@@ -229,8 +232,13 @@ export interface GameState {
   tutorialsLater: TutorialId[]
   /** A save from before walkthroughs, owed one offer of those it missed (23e). Saved. */
   catchUp: boolean
-  /** The walkthrough whose card is up (the game waits while it is), or null. Mid-day. */
-  tutorialCard: TutorialId | null
+  /**
+   * The walkthrough whose card is up (the game waits while it is), the
+   * catch-up offer (`CATCH_UP`), or null. Mid-day.
+   */
+  tutorialCard: CardId | null
+  /** The walkthrough the player last followed to its last step, or null. Mid-day. */
+  coachDone: TutorialId | null
   /** The walkthrough being stepped through, and its step (an index into its steps). Mid-day. */
   coach: { id: TutorialId; step: number } | null
   /** Achievements earned this game, each once (see `sim/achievements.ts`). Saved. */
@@ -267,6 +275,8 @@ export interface GameState {
   computerTab: ComputerTab
   /** The how-to-play guide is open; the clock and the player wait while it is. */
   helpOpen: boolean
+  /** The tab the guide was last asked to open on, or null for the one it had. */
+  helpTab: GuideTab | null
   /** The controls hint lists its keys (or gestures); collapsed it's just a header. */
   controlsOpen: boolean
   /** A touch device is held upright: the game waits behind a "rotate your device" prompt. */
@@ -316,6 +326,17 @@ export interface GameState {
   endTutorial: () => void
   /** Turns walkthroughs on or off for this game; off closes a card that's up. */
   setTutorialsOn: (on: boolean) => void
+  /**
+   * On resuming a save owed the catch-up: shows its card if it has unlocked
+   * walkthroughs it hasn't seen, or else clears `catchUp`.
+   */
+  offerCatchUp: () => void
+  /**
+   * Answers the catch-up card: its walkthroughs are kept for the Tutorials
+   * tab (marked seen, Later first), `catchUp` is cleared, and with `open` the
+   * guide opens on that tab.
+   */
+  answerCatchUp: (open: boolean) => void
   /**
    * Earns achievements `ids` today at the game's level, those not already
    * earned, and returns them (`state/achievements.ts` shows their notice).
@@ -521,7 +542,8 @@ export interface GameState {
    * a panel open on another tab switches to it instead of closing.
    */
   toggleStockPanel: (open?: boolean, tab?: ComputerTab) => void
-  toggleHelp: (open?: boolean) => void
+  /** Opens or closes the guide; a `tab` opens it there. */
+  toggleHelp: (open?: boolean, tab?: GuideTab) => void
   toggleControls: (open?: boolean) => void
   setRotatePrompt: (on: boolean) => void
   /** Sets one bus's volume (0–1); turning it up unmutes. */

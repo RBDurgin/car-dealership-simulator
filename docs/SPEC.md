@@ -91,3 +91,7 @@ Staff growth and morale. Staff learn on the job: their work earns experience, sk
 ## Phase 22
 
 Dealer auctions and wholesale. Once you reach Main Street, a dealer auction runs every Wednesday. Preview the week's run list from the office computer, then bid live against other dealers while the floor keeps running. Each lot shows a grade and its miles, but a car can come in worse than it looked, so inspect what you can and send the rough ones to the garage. Hire a used-car manager to inspect the list, bid up to your limits while you're busy and suggest what to sell off. Consign stale or rough used cars to the auction to wholesale them for what the trade will pay. Nazma bids against you while his lot is open, a car you wholesale can end up on his lot, and a car he stole can turn up in the run for you to buy back.
+
+## Phase 24
+
+Model years and the year-end. Each September the next model year arrives, and new cars still in stock from the old one become carryovers. The factory pays more to clear them the longer they sit, buyers expect more off them (bargain hunters love them, status buyers want this year's), and the floor plan bank charges more for them. On the year's last day a report grades the year from A to F against your level and against last year, with its highlights. The manufacturer names its best dealers each year: an award pays a bonus, adds reputation and hangs on the showroom wall.
