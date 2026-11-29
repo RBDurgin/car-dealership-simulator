@@ -27,6 +27,7 @@ import type { Weather } from './weather'
  */
 
 export type AchievementGroup =
+  | 'basics'
   | 'selling'
   | 'business'
   | 'people'
@@ -42,6 +43,7 @@ export type AchievementGroup =
   | 'auction'
 
 export const GROUP_LABELS: Record<AchievementGroup, string> = {
+  basics: 'Basics',
   selling: 'Selling',
   business: 'Business',
   people: 'People',
@@ -116,6 +118,8 @@ export interface AchievementState {
   career: Pick<Career, 'sales' | 'soldByModel' | 'rivalsBeaten' | 'rank'>
   lifetime: Pick<Lifetime, 'bySource' | 'bySeller' | 'huddles'>
   clients: readonly Client[]
+  /** The walkthrough last followed to its last step, or null (see `advanceCoach`). */
+  coachDone: string | null
 }
 
 /** What `dayAchievements` looks at once a day is settled. */
@@ -150,6 +154,7 @@ export type Achievement = {
 } & Check
 
 export type AchievementId =
+  | 'quick-study'
   | 'first-sale'
   | 'ten-sales'
   | 'fifty-sales'
@@ -340,6 +345,15 @@ const anyNewBuy = (pred: (b: AuctionBuy) => boolean) => ({
 const rankName = (id: RankId) => RANKS.find((r) => r.id === id)!.name
 
 export const ACHIEVEMENTS: readonly Achievement[] = [
+  // Basics
+  {
+    id: 'quick-study',
+    title: 'Quick Study',
+    text: 'followed the first-sale walkthrough to the end',
+    group: 'basics',
+    when: 'live',
+    check: (prev, next) => next.coachDone === 'firstSale' && prev.coachDone !== 'firstSale',
+  },
   // Selling
   {
     id: 'first-sale',
@@ -944,7 +958,8 @@ function changed(prev: AchievementState, next: AchievementState): boolean {
     prev.improvements !== next.improvements ||
     prev.expansions !== next.expansions ||
     prev.career !== next.career ||
-    prev.clients !== next.clients
+    prev.clients !== next.clients ||
+    prev.coachDone !== next.coachDone
   )
 }
 

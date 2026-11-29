@@ -43,6 +43,7 @@ type UiKeys =
   | 'stockOpen'
   | 'computerTab'
   | 'helpOpen'
+  | 'helpTab'
   | 'controlsOpen'
   | 'rotatePrompt'
   | 'audio'
@@ -100,6 +101,7 @@ export function uiSlice(k: Kit): Pick<GameState, UiKeys> {
     stockOpen: false,
     computerTab: 'stock',
     helpOpen: false,
+    helpTab: null,
     controlsOpen: true,
     rotatePrompt: false,
     audio: DEFAULT_AUDIO_SETTINGS,
@@ -229,7 +231,8 @@ export function uiSlice(k: Kit): Pick<GameState, UiKeys> {
           staffOpen: stockOpen ? false : s.staffOpen,
         }
       }),
-    toggleHelp: (open) => set((s) => ({ helpOpen: open ?? !s.helpOpen })),
+    toggleHelp: (open, tab) =>
+      set((s) => ({ helpOpen: open ?? !s.helpOpen, helpTab: tab ?? null })),
     toggleControls: (open) => set((s) => ({ controlsOpen: open ?? !s.controlsOpen })),
     setRotatePrompt: (rotatePrompt) => set({ rotatePrompt }),
     setVolume: (bus, volume) => set((s) => ({ audio: withVolume(s.audio, bus, volume) })),

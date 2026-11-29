@@ -5,6 +5,7 @@ import { PLAYER_ID } from './customers'
 import type { Employee } from './staff'
 import type { Customer } from './customers'
 import {
+  catchUpLine,
   catchUpList,
   MARKETING_DAY,
   ONBOARDING,
@@ -124,6 +125,13 @@ describe('the auction walkthrough’s steps', () => {
     expect(nextStep('auction', 2, state())).toBeNull()
     expect(nextStep('auction', 2, state({ roster: [manager] }))).toBe(3)
     expect(nextStep('auction', 3, state({ roster: [manager] }))).toBeNull()
+  })
+})
+
+describe('catchUpLine', () => {
+  it('counts the features', () => {
+    expect(catchUpLine(1)).toContain('1 feature with')
+    expect(catchUpLine(3)).toContain('3 features with')
   })
 })
 

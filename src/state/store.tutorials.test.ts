@@ -4,7 +4,7 @@ import { CLOSE_MINUTE } from '../sim/clock'
 import type { Client } from '../sim/clients'
 import { PLAYER_ID, type Customer } from '../sim/customers'
 import { createSave, parseSave } from '../sim/save'
-import { ONBOARDING, TUTORIAL_IDS } from '../sim/tutorials'
+import { CATCH_UP, ONBOARDING, TUTORIAL_IDS } from '../sim/tutorials'
 import { isPaused, useGame } from './store'
 import { startTips } from './tips'
 import { startTutorials } from './tutorials'
@@ -116,6 +116,79 @@ describe('walkthrough state', () => {
     expect(game().tutorialsOn).toBe(true)
     expect(game().coach).toBeNull()
     expect(game().tutorialCard).toBeNull()
+  })
+})
+
+describe('following a walkthrough to the end', () => {
+  beforeEach(() => useGame.setState(initial, true))
+
+  it('marks it done only past its last step, never when skipped', () => {
+    game().newGame('medium')
+    game().toggleHelp(false)
+    game().startTutorial('firstSale')
+    game().endTutorial()
+    expect(game().coachDone).toBeNull()
+    game().startTutorial('firstSale')
+    while (game().coach) game().advanceCoach()
+    expect(game().coachDone).toBe('firstSale')
+  })
+})
+
+describe('the catch-up for an older save', () => {
+  let stop: () => void
+  beforeEach(() => {
+    useGame.setState(initial, true)
+    stop = startTutorials()
+  })
+  afterEach(() => stop())
+
+  /** A Main Street save from before walkthroughs, resumed from the title screen. */
+  function resumeOldSave(seen = ONBOARDING) {
+    game().newGame('medium')
+    useGame.setState({
+      tutorialsSeen: [...seen],
+      career: { ...game().career, rank: 'main-street' },
+    })
+    game().toggleHelp(false)
+    endDay()
+    const save = parseSave(JSON.parse(JSON.stringify({ ...createSave(game(), 0), catchUp: true })))!
+    useGame.setState(initial, true)
+    game().loadGame(save)
+  }
+
+  it('offers what it has unlocked once, ahead of their own cards', () => {
+    resumeOldSave()
+    expect(game().tutorialCard).toBe(CATCH_UP)
+    expect(isPaused(game())).toBe(true)
+    game().answerCatchUp(true)
+    expect(game().catchUp).toBe(false)
+    expect(game().helpOpen).toBe(true)
+    expect(game().helpTab).toBe('tutorials')
+    expect(game().tutorialsLater).toContain('mainStreet')
+    expect(game().tutorialsSeen).toContain('mainStreet')
+    game().toggleHelp(false)
+    // The walkthroughs it listed don't come up on their own as well.
+    expect(game().tutorialCard).toBeNull()
+    endDay()
+    const save = parseSave(JSON.parse(JSON.stringify(createSave(game(), 0))))!
+    useGame.setState(initial, true)
+    game().loadGame(save)
+    expect(game().tutorialCard).toBeNull()
+  })
+
+  it('Esc (Later) is Not now, and keeps them for the Tutorials tab', () => {
+    resumeOldSave()
+    game().laterTutorial()
+    expect(game().tutorialCard).toBeNull()
+    expect(game().helpOpen).toBe(false)
+    expect(game().catchUp).toBe(false)
+    expect(game().tutorialsLater).toContain('mainStreet')
+  })
+
+  it('clears itself without a card when nothing new is unlocked', () => {
+    resumeOldSave(TUTORIAL_IDS)
+    expect(game().tutorialCard).toBeNull()
+    expect(game().catchUp).toBe(false)
   })
 })
 

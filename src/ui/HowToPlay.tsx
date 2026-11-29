@@ -118,12 +118,10 @@ import { HUDDLE_MINUTES } from '../sim/interactables'
 import { BREAK_MINUTES, BUYER_LEAVE, MAX_ON_BREAK } from '../sim/staffAi'
 import { MAX_POINTS, RECENT_DAYS } from '../sim/stats'
 import { TUTORIAL_IDS, TUTORIALS, wordingFor } from '../sim/tutorials'
-import { levelTuning, useGame } from '../state/store'
+import { levelTuning, useGame, type GuideTab } from '../state/store'
 import { CONTROLS, TOUCH_CONTROLS } from './controls'
 import { formatMoney } from './format'
 import { effectLabel } from './improvementText'
-
-type GuideTab = 'basics' | 'selling' | 'business' | 'people' | 'controls' | 'tutorials'
 
 const TABS: [GuideTab, string][] = [
   ['basics', 'Basics'],
@@ -256,7 +254,8 @@ function BasicsTab({ touch, click }: TabProps) {
           month&apos;s end. One about the deal in hand comes up mid-deal; Easy&apos;s tips
           don&apos;t repeat what a walkthrough has shown. They&apos;re on for Easy and Medium and
           off on Hard unless you choose otherwise at New game, and the sound and settings panel
-          turns them on or off for the game.
+          turns them on or off for the game. A game saved before walkthroughs gets one card listing
+          those it has already unlocked, kept for the Tutorials tab.
         </p>
         <p>
           The game keeps changing. <b>What&apos;s new</b> on the title screen lists the recent
@@ -1399,8 +1398,16 @@ const TAB_BODIES: Record<GuideTab, (p: TabProps) => ReactNode> = {
  */
 export function HowToPlay() {
   const open = useGame((s) => s.helpOpen)
+  const askedTab = useGame((s) => s.helpTab)
   const touch = useMediaQuery(COARSE)
   const [tab, setTab] = useState<GuideTab>('basics')
+  // Opened on a tab (the catch-up's Tutorials), it starts there; `toggleHelp`
+  // clears the ask on every other open, so asking again switches again.
+  const [lastAsk, setLastAsk] = useState(askedTab)
+  if (askedTab !== lastAsk) {
+    setLastAsk(askedTab)
+    if (askedTab) setTab(askedTab)
+  }
 
   useEffect(() => {
     if (!open) return

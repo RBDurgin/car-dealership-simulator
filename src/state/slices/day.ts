@@ -146,7 +146,7 @@ import {
   updateRecords,
   type DayRecord,
 } from '../../sim/stats'
-import type { TutorialId } from '../../sim/tutorials'
+import type { CardId, TutorialId } from '../../sim/tutorials'
 import type { TipId } from '../../sim/tips'
 import { WEATHER_EFFECTS, weatherOn } from '../../sim/weather'
 import { commit, notify, setRoster, tuning, upEffects, type Kit } from '../core'
@@ -192,7 +192,8 @@ export function dayOne(
     tutorialsSeen: [] as TutorialId[],
     tutorialsLater: [] as TutorialId[],
     catchUp: false,
-    tutorialCard: null as TutorialId | null,
+    tutorialCard: null as CardId | null,
+    coachDone: null as TutorialId | null,
     coach: null as GameState['coach'],
     achievements: [] as EarnedAchievement[],
     eotm: [] as EotmWin[],
@@ -287,6 +288,7 @@ export function daySlice(k: Kit): Pick<GameState, DayKeys> & ReturnType<typeof d
           catchUp: save.catchUp,
           tutorialCard: null,
           coach: null,
+          coachDone: null,
           achievements: save.achievements,
           service: save.service,
           clients: save.clients,

@@ -17,6 +17,7 @@ export type {
   ActionMenu,
   ComputerTab,
   GameState,
+  GuideTab,
   MoveOrder,
   Notice,
   ReceptionCall,

@@ -48,6 +48,11 @@ export function startTutorials(): () => void {
   const stopCards = subscribeDiff((prev, s) => {
     // A new or resumed game starts with nothing waiting.
     if (s.screen !== prev.screen || !s.tutorialsOn) pending = []
+    // A save from before walkthroughs is offered what it has unlocked, once, as it resumes.
+    // Its card goes up first: the walkthroughs it lists are dropped from the queue as seen.
+    if (s.tutorialsOn && s.catchUp && s.screen === 'playing' && prev.screen !== 'playing') {
+      s.offerCatchUp()
+    }
     if (s.tutorialsOn) {
       // A morning can call for more than one (a rank-up on an auction day). Marking a
       // tip seen may show a card meanwhile, so what's seen is read afresh.
